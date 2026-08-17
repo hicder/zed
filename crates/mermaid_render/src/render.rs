@@ -59,6 +59,10 @@ pub fn render_to_svg(
     }
     .with_native_theme(theme.selection()?);
 
+    let adjusted_direction = source
+        .contains("TD\n")
+        .then(|| source.replace("TD\n", "LR\n"));
+    let source = adjusted_direction.as_deref().unwrap_or(source);
     let output = renderer.render_svg_data(merman::RenderRequest::svg(source, control, request));
     if let Some(error) = label_measurer.error.get() {
         return Err(anyhow!("failed to measure mermaid text: {error}"));
